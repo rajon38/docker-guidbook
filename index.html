@@ -1,0 +1,1528 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Docker শেখার সম্পূর্ণ গাইডবুক 🐳</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #1a1208;
+      --paper: #fdf6ec;
+      --card: #fff8f0;
+      --card2: #fff3e6;
+      --border: #e8d5b8;
+      --border2: #d4b896;
+      --muted: #9c8060;
+      --body: #4a3520;
+      --amber: #d97706;
+      --amber-l: #f59e0b;
+      --rust: #c2410c;
+      --teal: #0d6e6e;
+      --teal-l: #14b8a6;
+      --sage: #4a7c59;
+      --indigo: #3730a3;
+      --plum: #7c3aed;
+      --rose: #be185d;
+      --code-bg: #1e140a;
+      --code-text: #f5c67a;
+      --code-border: #3d2a14;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{
+      font-family:'Noto Sans Bengali',sans-serif;
+      background:var(--paper);
+      color:var(--ink);
+      line-height:1.75;
+      min-height:100vh;
+    }
+
+    /* GRAIN OVERLAY */
+    body::before{
+      content:'';
+      position:fixed;inset:0;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events:none;z-index:0;opacity:0.6;
+    }
+
+    /* DECORATIVE STRIP */
+    .top-strip{
+      height:5px;
+      background:repeating-linear-gradient(90deg, var(--amber) 0, var(--amber) 20px, var(--rust) 20px, var(--rust) 40px, var(--teal) 40px, var(--teal) 60px, var(--indigo) 60px, var(--indigo) 80px);
+    }
+
+    .container{max-width:820px;margin:0 auto;padding:40px 20px;position:relative;z-index:1;}
+
+    /* HEADER */
+    .header{
+      text-align:center;
+      margin-bottom:48px;
+      padding:40px 32px;
+      background:var(--ink);
+      border-radius:4px;
+      position:relative;
+      overflow:hidden;
+    }
+    .header::before{
+      content:'';
+      position:absolute;inset:0;
+      background:radial-gradient(ellipse at 20% 50%, rgba(217,119,6,0.15) 0%, transparent 60%),
+                 radial-gradient(ellipse at 80% 50%, rgba(13,110,110,0.15) 0%, transparent 60%);
+    }
+    .header-inner{position:relative;z-index:1;}
+    .whale-wrap{
+      font-size:56px;display:block;margin-bottom:16px;
+      animation:float 5s ease-in-out infinite;
+    }
+    @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+    .header h1{
+      font-family:'Playfair Display','Noto Sans Bengali',serif;
+      font-size:32px;font-weight:800;
+      color:#fdf6ec;
+      line-height:1.3;
+      margin-bottom:8px;
+    }
+    .header h1 span{color:var(--amber-l);}
+    .header .sub{color:#a89070;font-size:13.5px;margin-bottom:16px;}
+    .badge-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+    .badge{
+      display:inline-block;padding:4px 14px;border-radius:2px;font-size:11.5px;font-weight:700;
+      letter-spacing:0.5px;
+    }
+    .badge-a{background:rgba(217,119,6,0.2);color:var(--amber-l);border:1px solid rgba(217,119,6,0.3);}
+    .badge-b{background:rgba(13,110,110,0.2);color:var(--teal-l);border:1px solid rgba(13,110,110,0.3);}
+    .badge-c{background:rgba(55,48,163,0.2);color:#818cf8;border:1px solid rgba(55,48,163,0.3);}
+
+    /* PROGRESS */
+    .progress-wrap{
+      margin:24px auto 0;max-width:440px;
+      background:rgba(255,255,255,0.05);
+      border:1px solid rgba(255,255,255,0.1);
+      border-radius:4px;padding:16px 18px;
+    }
+    .prog-row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:10px;}
+    .prog-row .label{color:#a89070;}
+    .prog-row .val{color:var(--amber-l);font-weight:700;font-family:'DM Mono',monospace;}
+    .pbar{background:rgba(0,0,0,0.3);border-radius:2px;height:8px;overflow:hidden;}
+    .pfill{height:100%;width:0%;background:linear-gradient(90deg,var(--amber),var(--amber-l));border-radius:2px;transition:width 0.6s cubic-bezier(.22,1,.36,1);}
+
+    /* DIVIDER */
+    .divider{
+      display:flex;align-items:center;gap:12px;margin:36px 0 20px;
+    }
+    .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border);}
+    .divider-text{font-family:'Playfair Display',serif;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);}
+
+    /* PHASE */
+    .phase{margin-bottom:40px;}
+    .phase-header{
+      display:flex;align-items:center;gap:12px;
+      padding:12px 16px;
+      border-left:4px solid;
+      background:var(--card);
+      margin-bottom:14px;
+    }
+    .phase-ico{font-size:22px;line-height:1;}
+    .phase-meta{}
+    .phase-num{font-family:'DM Mono',monospace;font-size:10px;font-weight:500;letter-spacing:2px;text-transform:uppercase;margin-bottom:2px;}
+    .phase-title{font-family:'Playfair Display','Noto Sans Bengali',serif;font-size:17px;font-weight:700;}
+
+    /* TIMELINE */
+    .timeline{padding-left:20px;border-left:2px solid var(--border);}
+
+    /* TOPIC CARD */
+    .tcard{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:2px;
+      padding:14px 16px;
+      margin-bottom:8px;
+      cursor:pointer;
+      position:relative;
+      transition:all 0.18s ease;
+    }
+    .tcard:hover{background:var(--card2);border-color:var(--border2);transform:translateX(3px);}
+    .tcard.open{background:var(--card2);border-color:var(--border2);}
+    .tcard::before{
+      content:'';position:absolute;left:-26px;top:16px;
+      width:10px;height:10px;border-radius:50%;
+      border:2px solid var(--border2);background:var(--paper);
+      transition:all 0.2s;
+    }
+    .tcard.done::before{background:currentColor;box-shadow:0 0 0 3px var(--paper),0 0 0 4px currentColor;}
+
+    .ttop{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+    .tleft{display:flex;align-items:center;gap:9px;flex:1;min-width:0;}
+    .tnum{
+      font-family:'DM Mono',monospace;font-size:10px;font-weight:500;
+      padding:2px 7px;border-radius:2px;flex-shrink:0;letter-spacing:0.5px;
+    }
+    .tname{font-weight:600;font-size:14px;transition:opacity 0.2s;}
+    .tcard.done .tname{text-decoration:line-through;opacity:0.4;}
+    .tright{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+
+    .readbtn{
+      padding:4px 12px;border-radius:2px;
+      border:1px solid;background:transparent;
+      font-size:11.5px;font-weight:600;cursor:pointer;
+      transition:all 0.18s;font-family:'Noto Sans Bengali',sans-serif;
+      display:flex;align-items:center;gap:4px;
+    }
+    .readbtn:hover{filter:brightness(0.85);}
+
+    .chkbtn{
+      width:26px;height:26px;border-radius:2px;
+      border:2px solid;background:transparent;
+      cursor:pointer;font-size:12px;
+      display:flex;align-items:center;justify-content:center;
+      transition:all 0.18s;color:inherit;padding:0;
+    }
+    .chkbtn.on{color:#fff;}
+    .arr{color:var(--muted);font-size:14px;transition:transform 0.2s;user-select:none;}
+    .tcard.open .arr{transform:rotate(180deg);}
+
+    /* MINI DETAILS */
+    .tdetails{display:none;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);}
+    .tcard.open .tdetails{display:block;animation:slideD 0.25s ease;}
+    @keyframes slideD{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:translateY(0);}}
+
+    .dlabel{font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:8px;letter-spacing:0.5px;text-transform:uppercase;}
+    .ditem{padding:5px 0 5px 14px;font-size:13px;color:var(--body);border-left:2px solid;margin-bottom:2px;}
+    .clabel{font-size:11px;font-weight:700;color:var(--muted);margin:14px 0 6px;letter-spacing:0.5px;text-transform:uppercase;}
+    .cblock{
+      background:var(--code-bg);border:1px solid var(--code-border);border-radius:3px;
+      padding:12px 14px;font-family:'DM Mono',monospace;font-size:12px;
+      color:var(--code-text);line-height:1.75;overflow-x:auto;
+      white-space:pre-wrap;word-break:break-all;position:relative;
+    }
+    .cpbtn{
+      position:absolute;top:7px;right:7px;
+      background:rgba(245,198,122,0.1);border:1px solid rgba(245,198,122,0.2);
+      color:var(--code-text);font-size:10px;padding:3px 8px;border-radius:2px;
+      cursor:pointer;font-family:'DM Mono',monospace;transition:all 0.15s;
+    }
+    .cpbtn:hover{background:rgba(245,198,122,0.2);}
+
+    /* READER OVERLAY */
+    .reader-overlay{
+      display:none;position:fixed;inset:0;z-index:1000;
+      background:rgba(26,18,8,0.88);backdrop-filter:blur(10px);
+    }
+    .reader-overlay.active{
+      display:flex;justify-content:center;align-items:flex-start;
+      padding:20px;overflow-y:auto;animation:fadeIn 0.25s ease;
+    }
+    @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+    .reader-panel{
+      background:var(--paper);border:1px solid var(--border2);border-radius:4px;
+      max-width:720px;width:100%;margin:20px auto;
+      animation:slideUp 0.35s cubic-bezier(.22,1,.36,1);
+      box-shadow:0 30px 80px rgba(0,0,0,0.5);
+      overflow:hidden;
+    }
+    @keyframes slideUp{from{opacity:0;transform:translateY(28px);}to{opacity:1;transform:translateY(0);}}
+
+    .reader-bar{height:4px;}
+
+    .reader-header{
+      padding:20px 24px 16px;border-bottom:1px solid var(--border);
+      display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
+    }
+    .rh-left{flex:1;}
+    .rh-phase{font-size:10.5px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px;font-family:'DM Mono',monospace;}
+    .rh-title{font-family:'Playfair Display','Noto Sans Bengali',serif;font-size:21px;font-weight:700;color:var(--ink);}
+    .rh-num{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;padding:3px 10px;border-radius:2px;}
+    .close-btn{
+      width:34px;height:34px;border-radius:3px;border:1px solid var(--border2);
+      background:transparent;color:var(--muted);font-size:16px;cursor:pointer;
+      display:flex;align-items:center;justify-content:center;transition:all 0.18s;flex-shrink:0;
+    }
+    .close-btn:hover{background:var(--rust);color:#fff;border-color:var(--rust);}
+
+    .reader-body{padding:24px;max-height:65vh;overflow-y:auto;}
+
+    /* Reader content */
+    .r-section{margin-bottom:24px;}
+    .r-section:last-child{margin-bottom:0;}
+    .r-h2{
+      font-family:'Playfair Display','Noto Sans Bengali',serif;
+      font-size:17px;font-weight:700;margin-bottom:10px;
+      display:flex;align-items:center;gap:8px;color:var(--ink);
+    }
+    .r-h3{font-size:13.5px;font-weight:700;color:var(--amber);margin:14px 0 8px;text-transform:uppercase;letter-spacing:0.5px;}
+    .r-p{font-size:14px;color:var(--body);line-height:1.85;margin-bottom:10px;}
+    .r-ul{margin:8px 0 12px 20px;}
+    .r-ul li{font-size:13.5px;color:var(--body);margin-bottom:5px;line-height:1.75;}
+    .r-note{
+      background:#fef9ec;border-left:3px solid var(--amber);
+      padding:10px 14px;border-radius:0 3px 3px 0;margin:12px 0;font-size:13px;color:var(--body);
+    }
+    .r-tip{
+      background:#f0faf4;border-left:3px solid var(--sage);
+      padding:10px 14px;border-radius:0 3px 3px 0;margin:12px 0;font-size:13px;color:var(--body);
+    }
+    .r-warn{
+      background:#fef2f2;border-left:3px solid var(--rust);
+      padding:10px 14px;border-radius:0 3px 3px 0;margin:12px 0;font-size:13px;color:var(--body);
+    }
+    .r-code{
+      background:var(--code-bg);border:1px solid var(--code-border);border-radius:3px;
+      padding:14px 16px;font-family:'DM Mono',monospace;font-size:12.5px;
+      color:var(--code-text);line-height:1.75;overflow-x:auto;
+      white-space:pre-wrap;word-break:break-all;margin:10px 0;position:relative;
+    }
+    .r-code .cpbtn{top:6px;right:6px;}
+    .r-comment{color:#7a6040;}
+    .r-output{color:#888;font-style:italic;}
+    .r-divider{border:none;border-top:1px solid var(--border);margin:20px 0;}
+
+    .reader-footer{
+      padding:14px 24px;border-top:1px solid var(--border);
+      display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+      background:var(--card);
+    }
+    .nav-btn{
+      padding:8px 18px;border-radius:2px;border:1px solid var(--border2);
+      background:transparent;color:var(--body);font-size:13px;font-weight:600;
+      cursor:pointer;transition:all 0.18s;font-family:'Noto Sans Bengali',sans-serif;
+      display:flex;align-items:center;gap:6px;
+    }
+    .nav-btn:hover{background:var(--card2);border-color:var(--border2);color:var(--ink);}
+    .nav-btn.primary{background:var(--ink);border-color:var(--ink);color:var(--paper);}
+    .nav-btn.primary:hover{background:#2d1f0a;}
+    .nav-btn:disabled{opacity:0.3;cursor:not-allowed;}
+
+    /* FOOTER */
+    .footer{
+      text-align:center;margin-top:52px;padding:24px 0;
+      border-top:1px solid var(--border);color:var(--muted);font-size:13px;line-height:2;
+    }
+    .footer strong{color:var(--amber);}
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar{width:5px;}
+    ::-webkit-scrollbar-track{background:var(--paper);}
+    ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+
+    @media(max-width:600px){
+      .container{padding:18px 12px;}
+      .header{padding:28px 18px;}
+      .header h1{font-size:24px;}
+      .phase-title{font-size:15px;}
+      .tname{font-size:13px;}
+      .timeline{padding-left:16px;}
+      .tcard::before{left:-22px;width:8px;height:8px;}
+      .reader-panel{margin:8px;}
+      .reader-body{max-height:60vh;padding:16px;}
+      .reader-header{padding:14px 16px 12px;}
+      .rh-title{font-size:17px;}
+      .readbtn{padding:3px 8px;font-size:11px;}
+    }
+  </style>
+</head>
+<body>
+<div class="top-strip"></div>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-inner">
+      <span class="whale-wrap">🐳</span>
+      <h1>Docker শেখার <span>সম্পূর্ণ</span> গাইডবুক</h1>
+      <p class="sub">শূন্য থেকে প্রো — সহজ বাংলায় বিস্তারিত ব্যাখ্যা সহ</p>
+      <div class="badge-row">
+        <span class="badge badge-a">📦 ২৫টি টপিক</span>
+        <span class="badge badge-b">🗂 ৯টি ফেজ</span>
+        <span class="badge badge-c">📖 সম্পূর্ণ টিউটোরিয়াল</span>
+      </div>
+      <div class="progress-wrap">
+        <div class="prog-row">
+          <span class="label">অগ্রগতি</span>
+          <span class="val" id="pText">0/25 (0%)</span>
+        </div>
+        <div class="pbar"><div class="pfill" id="pFill"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="roadmap"></div>
+
+  <div class="footer">
+    <strong>টিপস:</strong> প্রতিটি টপিক হাতে-কলমে প্র্যাক্টিস করো।<br/>
+    "📖 পড়ুন" বাটনে ক্লিক করে বিস্তারিত শিখো এবং শেষ করলে <strong>✓</strong> মার্ক করো।<br/>
+    তোমার অগ্রগতি স্বয়ংক্রিয়ভাবে সেভ থাকবে।
+  </div>
+</div>
+
+<!-- READER OVERLAY -->
+<div class="reader-overlay" id="readerOverlay">
+  <div class="reader-panel" id="readerPanel"></div>
+</div>
+
+<script>
+// ======================== DATA ========================
+const PHASES = [
+  { phase:"Phase 1", title:"ভিত্তি তৈরি (Foundation)",       color:"#d97706", icon:"🧱" },
+  { phase:"Phase 2", title:"Images নিয়ে কাজ",               color:"#0d6e6e", icon:"📦" },
+  { phase:"Phase 3", title:"Container Management",            color:"#3730a3", icon:"⚙️" },
+  { phase:"Phase 4", title:"Data ও Storage",                  color:"#4a7c59", icon:"💾" },
+  { phase:"Phase 5", title:"Networking",                      color:"#be185d", icon:"🌐" },
+  { phase:"Phase 6", title:"Docker Compose",                  color:"#7c3aed", icon:"🎼" },
+  { phase:"Phase 7", title:"Docker Hub ও Registry",           color:"#c2410c", icon:"☁️" },
+  { phase:"Phase 8", title:"Production ও Best Practices",     color:"#1d4ed8", icon:"🚀" },
+  { phase:"Phase 9", title:"Advanced Topics",                  color:"#374151", icon:"🧠" },
+];
+
+const TOPICS = [
+  // PHASE 1
+  {
+    id:1, phase:0,
+    name:"Docker কী এবং কেন দরকার?",
+    points:["Docker কী? — containerization platform","VM vs Container পার্থক্য","Docker Architecture (Client, Daemon, Registry)","Docker Engine কীভাবে কাজ করে"],
+    cmd:`docker --version\ndocker info`,
+    tutorial:`
+<div class="r-section">
+  <div class="r-h2">🤔 Docker কী?</div>
+  <p class="r-p">Docker হলো একটি <b>containerization platform</b> — মানে এটা তোমার অ্যাপ্লিকেশনকে একটা "বাক্সে" (container) ভরে দেয়। এই বাক্সের ভিতরে অ্যাপ চালানোর জন্য যা যা দরকার — কোড, লাইব্রেরি, সেটিংস — সব থাকে।</p>
+  <p class="r-p">ধরো তুমি একটা Node.js অ্যাপ বানালে। তোমার কম্পিউটারে চলছে ঠিকমতো। কিন্তু তোমার বন্ধুর কম্পিউটারে গেলে "কাজ করছে না!" — কারণ তার Node version আলাদা, কোনো package নেই। Docker এই সমস্যার সমাধান।</p>
+  <div class="r-note">💡 সহজ ভাষায়: Docker = তোমার অ্যাপ + তার সব dependency একটা প্যাকেটে। যেকোনো কম্পিউটারে চলবে!</div>
+</div>
+<div class="r-section">
+  <div class="r-h2">⚔️ VM vs Container — পার্থক্য</div>
+  <p class="r-p"><b>Virtual Machine (VM)</b> মানে পুরো একটা আলাদা OS চালানো — অনেক ভারী (GBs), চালু হতে মিনিট লাগে।</p>
+  <p class="r-p"><b>Container</b> মানে শুধু অ্যাপ ও তার dependency — Host OS শেয়ার করে। তাই হালকা (MBs), সেকেন্ডে চালু হয়।</p>
+  <div class="r-code">VM:        [App] + [পুরো Guest OS] + [Virtual Hardware]  → ভারী, ধীর
+Container: [App] + [শুধু dependency]                      → হালকা, দ্রুত</div>
+</div>
+<div class="r-section">
+  <div class="r-h2">🏗️ Docker Architecture</div>
+  <ul class="r-ul">
+    <li><b>Docker Client</b> — তুমি যখন <code>docker run</code> লেখো, এটাই Client। কমান্ড নেয় এবং Daemon কে পাঠায়।</li>
+    <li><b>Docker Daemon (dockerd)</b> — ব্যাকগ্রাউন্ডে চলে, container তৈরি ও manage করে।</li>
+    <li><b>Docker Registry (Hub)</b> — Images জমা থাকে। Docker Hub = images এর "App Store"।</li>
+  </ul>
+  <div class="r-code"><span class="r-comment"># তুমি → Client → Daemon → Container চালু!</span>
+তুমি লেখো: docker run nginx
+  ↓ Client এটা Daemon কে পাঠায়
+  ↓ Daemon nginx image খোঁজে (না থাকলে Hub থেকে pull করে)
+  ↓ Container তৈরি হয় এবং চালু হয়! ✅</div>
+</div>
+<div class="r-section">
+  <div class="r-h2">✅ চেক করো Docker কাজ করছে</div>
+  <div class="r-code"><span class="r-comment"># Docker version দেখো</span>
+docker --version
+<span class="r-output">→ Docker version 27.x.x, build xxxxxxx</span>
+
+<span class="r-comment"># Docker সব info দেখো</span>
+docker info</div>
+  <div class="r-tip">✅ Best Practice: Install করার পর সবসময় <code>docker --version</code> দিয়ে চেক করে নাও।</div>
+</div>`
+  },
+  {
+    id:2, phase:0,
+    name:"Docker Install করা",
+    points:["Windows এ Docker Desktop Install","Linux (Ubuntu) এ Install","Mac এ Docker Desktop Install","Post-installation: sudo ছাড়া চালানো"],
+    cmd:`# Ubuntu\nsudo apt-get update\nsudo apt-get install docker-ce docker-ce-cli containerd.io docker-compose-plugin\n\n# Sudo ছাড়া চালাও\nsudo usermod -aG docker $USER`,
+    tutorial:`
+<div class="r-section">
+  <div class="r-h2">💻 Linux (Ubuntu) এ Install</div>
+  <div class="r-h3">ধাপ ১: পুরানো Docker মুছে ফেলো</div>
+  <div class="r-code">sudo apt-get remove docker docker-engine docker.io containerd runc</div>
+  <div class="r-h3">ধাপ ২: প্রয়োজনীয় package install</div>
+  <div class="r-code">sudo apt-get update
+sudo apt-get install ca-certificates curl gnupg lsb-release</div>
+  <div class="r-h3">ধাপ ৩: Docker GPG key যোগ করো</div>
+  <div class="r-code">sudo mkdir -p /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg</div>
+  <div class="r-h3">ধাপ ৪: Repository সেটআপ</div>
+  <div class="r-code">echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null</div>
+  <div class="r-h3">ধাপ ৫: Docker install</div>
+  <div class="r-code">sudo apt-get update
+sudo apt-get install docker-ce docker-ce-cli containerd.io docker-compose-plugin</div>
+</div>
+<div class="r-section">
+  <div class="r-h2">🪟 Windows / Mac এ Install</div>
+  <p class="r-p">Windows এবং Mac এ <b>Docker Desktop</b> install করতে হয়:</p>
+  <ul class="r-ul">
+    <li>docker.com থেকে Docker Desktop ডাউনলোড করো</li>
+    <li>Installer চালাও। Windows এ WSL 2 enable করো।</li>
+    <li>Restart দাও, Docker Desktop চালু করো।</li>
+  </ul>
+  <div class="r-warn">⚠️ Windows Home edition এ Hyper-V নেই — WSL 2 backend ব্যবহার করতে হবে।</div>
+</div>
+<div class="r-section">
+  <div class="r-h2">🔧 sudo ছাড়া Docker চালাও</div>
+  <div class="r-code"><span class="r-comment"># docker group এ নিজেকে যোগ করো</span>
+sudo usermod -aG docker $USER
+
+<span class="r-comment"># লগআউট করে আবার লগইন করো, তারপর চেক:</span>
+docker run hello-world
+<span class="r-output">→ Hello from Docker! ✅</span></div>
+  <div class="r-tip">✅ Best Practice: সবসময় sudo ছাড়া Docker চালানোর সেটআপ করে নাও — Development এ সময় বাঁচবে।</div>
+</div>`
+  },
+  {
+    id:3, phase:0,
+    name:"প্রথম Container চালানো",
+    points:["docker run কমান্ড","Interactive mode (-it) — container এ ঢোকা","Detached mode (-d) — ব্যাকগ্রাউন্ডে চালানো","docker exec দিয়ে চলন্ত container এ ঢোকা"],
+    cmd:`docker run hello-world\ndocker run -it ubuntu bash\ndocker run -d nginx\ndocker exec -it <container_id> bash`,
+    tutorial:`
+<div class="r-section">
+  <div class="r-h2">🚀 প্রথম Container!</div>
+  <div class="r-code"><span class="r-comment"># Hello World — Docker ঠিকমতো কাজ করছে কিনা চেক</span>
+docker run hello-world
+<span class="r-output">→ Hello from Docker!
+→ This message shows that your installation appears to be working correctly.</span></div>
+  <p class="r-p"><code>docker run</code> তিনটা কাজ একসাথে করে: Image খোঁজে (না থাকলে Hub থেকে pull), Container তৈরি করে, Container চালু করে।</p>
+</div>
+<div class="r-section">
+  <div class="r-h2">🖥️ Interactive Mode (-it)</div>
+  <p class="r-p">Container এর ভিতরে ঢুকে কাজ করা — যেন আরেকটা কম্পিউটারে SSH করেছো!</p>
+  <div class="r-code"><span class="r-comment"># Ubuntu container চালু করো এবং ভিতরে ঢোকো</span>
+docker run -it ubuntu bash
+<span class="r-output">root@abc123:/# </span><span class="r-comment">← তুমি এখন container এর ভিতরে!</span>
+
+<span class="r-comment"># কিছু কমান্ড চালাও</span>
+ls
+cat /etc/os-release
+exit  <span class="r-comment">← বের হয়ে আসো</span></div>
+  <div class="r-note">💡 <code>-i</code> = interactive (ইনপুট দিতে পারবে), <code>-t</code> = pseudo-TTY (terminal দেখাবে)।</div>
+</div>
+<div class="r-section">
+  <div class="r-h2">🔄 Detached Mode (-d)</div>
+  <p class="r-p">Container ব্যাকগ্রাউন্ডে চলবে — terminal ফ্রি থাকবে।</p>
+  <div class="r-code"><span class="r-comment"># Nginx ব্যাকগ্রাউন্ডে চালাও</span>
+docker run -d nginx
+<span class="r-output">→ a1b2c3d4e5f6... (container ID)</span>
+
+<span class="r-comment"># চলছে কিনা দেখো</span>
+docker ps
+
+<span class="r-comment"># চলন্ত container এ ঢোকো</span>
+docker exec -it a1b2c3 bash</div>
+  <div class="r-tip">✅ Best Practice: Web server, database এসব সবসময় <code>-d</code> (detached) mode এ চালাও।</div>
+</div>`
+  },
+  // PHASE 2
+  {
+    id:4, phase:1,
+    name:"Docker Image বোঝা",
+    points:["Image কী — container এর blueprint","Image vs Container পার্থক্য","Image Layers কীভাবে কাজ করে","Docker Hub থেকে image pull"],
+    cmd:`docker images\ndocker pull nginx:alpine\ndocker image inspect nginx\ndocker rmi nginx`,
+    tutorial:`
+<div class="r-section">
+  <div class="r-h2">🖼️ Image কী?</div>
+  <p class="r-p">Image হলো container এর <b>blueprint/ছাঁচ</b>। একটা image থেকে অনেক container বানানো যায়।</p>
+  <div class="r-code">Image  →  Container
+(ছাঁচ)    (তৈরি জিনিস)
+(Class)   (Object/Instance)
+(Recipe)  (Dish)</div>
+  <p class="r-p">Image হলো <b>read-only</b>। Container চালু হলে তার উপরে একটা writable layer যোগ হয়।</p>
+</div>
+<div class="r-section">
+  <div class="r-h2">📚 Image Layers</div>
+  <p class="r-p">প্রতিটা image অনেকগুলো <b>layer</b> দিয়ে তৈরি। Dockerfile এর প্রতিটা instruction একটা layer।</p>
+  <div class="r-code"><span class="r-comment"># Image এর layers দেখো</span>
+docker history nginx
+
+Layer 4: CMD ["nginx", "-g", "daemon off;"]
+Layer 3: COPY nginx.conf
+Layer 2: RUN apt-get install nginx
+Layer 1: FROM ubuntu:22.04  ← base layer</div>
+  <div class="r-note">💡 Layers ক্যাশ হয়! দ্বিতীয়বার build করলে দ্রুত হয় — শুধু পরিবর্তিত layer আবার build হয়।</div>
+</div>
+<div class="r-section">
+  <div class="r-h2">📦 Image কমান্ড</div>
+  <div class="r-code"><span class="r-comment"># সব local images দেখো</span>
+docker images
+
+<span class="r-comment"># Docker Hub থেকে image download করো</span>
+docker pull nginx
+docker pull node:18-alpine
+docker pull ubuntu:22.04
+
+<span class="r-comment"># Image মুছে ফেলো</span>
+docker rmi nginx
+
+<span class="r-comment"># সব unused images মুছো</span>
+docker image prune -a</div>
+  <div class="r-tip">✅ Best Practice: সবসময় specific tag ব্যবহার করো — <code>node:18</code>, শুধু <code>node</code> না। <code>latest</code> যেকোনো সময় পরিবর্তন হতে পারে!</div>
+</div>`
+  },
+  {
+    id:5, phase:1,
+    name:"Dockerfile লেখা",
+    points:["FROM, WORKDIR, COPY, RUN","CMD vs ENTRYPOINT পার্থক্য","EXPOSE, ENV, ARG","Best layer caching pattern"],
+    cmd:`FROM node:18-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci --only=production\nCOPY . .\nEXPOSE 3000\nENV NODE_ENV=production\nCMD ["node", "index.js"]`,
+    tutorial:`
+<div class="r-section">
+  <div class="r-h2">📝 Dockerfile কী?</div>
+  <p class="r-p">Dockerfile হলো একটা <b>রেসিপি</b> — প্রতিটা লাইন একটা instruction। ফাইলের নাম হবে ঠিক <code>Dockerfile</code> (কোনো extension নেই)।</p>
+</div>
+<div class="r-section">
+  <div class="r-h2">🧱 Instructions বিস্তারিত</div>
+  <div class="r-h3">FROM — Base image</div>
+  <div class="r-code">FROM node:18-alpine   <span class="r-comment"># Node.js 18, Alpine (ছোট size)</span>
+FROM python:3.11
+FROM ubuntu:22.04</div>
+
+  <div class="r-h3">WORKDIR — কাজের directory</div>
+  <div class="r-code">WORKDIR /app  <span class="r-comment"># এরপর সব কমান্ড /app এ চলবে</span></div>
+
+  <div class="r-h3">COPY — ফাইল কপি করো</div>
+  <div class="r-code">COPY package.json .    <span class="r-comment"># নির্দিষ্ট ফাইল</span>
+COPY . .               <span class="r-comment"># সব কিছু কপি</span></div>
+
+  <div class="r-h3">RUN — Build সময় command</div>
+  <div class="r-code">RUN npm install
+RUN apt-get update && apt-get install -y curl</div>
+
+  <div class="r-h3">EXPOSE — Port declare করো</div>
+  <div class="r-code">EXPOSE 3000  <span class="r-comment"># Documentation purpose (আসলে port open করে না)</span></div>
+
+  <div class="r-h3">ENV — Environment variable</div>
+  <div class="r-code">ENV NODE_ENV=production
+ENV PORT=3000</div>
+
+  <div class="r-h3">CMD — Container start হলে কী চলবে</div>
+  <div class="r-code">CMD ["node", "index.js"]  <span class="r-comment"># exec form ✅ (recommended)</span>
+CMD node index.js         <span class="r-comment"># shell form</span></div>
+</div>
+<div class="r-section">
+  <div class="r-h2">⚔️ CMD vs ENTRYPOINT</div>
+  <div class="r-code"><span class="r-comment"># CMD — override করা যায়</span>
+CMD ["node", "index.js"]
+docker run myapp node test.js  <span class="r-comment">← CMD override হয়ে test.js চলবে</span>
+
+<span class="r-comment"># ENTRYPOINT — সবসময় চলবে (override হয় না)</span>
+ENTRYPOINT ["node"]
+CMD ["index.js"]
+docker run myapp test.js  <span class="r-comment">← "node test.js" চলবে</span></div>
+  <div class="r-tip">✅ Best Practice: বেশিরভাগ ক্ষেত্রে CMD ব্যবহার করো। ENTRYPOINT তখন ব্যবহার করো যখন container সবসময় একই executable চালাবে।</div>
+</div>
+<div class="r-section">
+  <div class="r-h2">📄 সম্পূর্ণ উদাহরণ</div>
+  <div class="r-code"><span class="r-comment"># Node.js অ্যাপের Dockerfile</span>
+FROM node:18-alpine
+
+WORKDIR /app
+
+<span class="r-comment"># প্রথমে package file (layer caching)</span>
+COPY package*.json ./
+RUN npm ci --only=production
+
+<span class="r-comment"># তারপর বাকি কোড</span>
+COPY . .
+
+EXPOSE 3000
+ENV NODE_ENV=production
+CMD ["node", "index.js"]</div>
+  <div class="r-note">💡 <code>package.json</code> আগে কপি → npm install → তারপর কোড। কারণ কোড পরিবর্তনেও npm install layer ক্যাশ থেকে আসবে!</div>
+</div>`
+  },
+  {
+    id:6, phase:1,
+    name:"Image Build করা",
+    points:["docker build কমান্ড","Tag (-t) দিয়ে build","Build context বোঝা",".dockerignore ফাইল"],
+    cmd:`docker build -t my-app:v1 .\ndocker build --no-cache -t my-app .\ndocker build -f Dockerfile.prod -t my-app:prod .`,
+    tutorial:`
+<div class="r-section">
+  <div class="r-h2">🔨 Image Build করো</div>
+  <div class="r-code"><span class="r-comment"># Basic build</span>
+docker build -t my-app .
+
+<span class="r-comment"># Version tag সহ</span>
+docker build -t my-app:v1.0.0 .
+
+<span class="r-comment"># Cache ছাড়া fresh build</span>
+docker build --no-cache -t my-app .
+
+<span class="r-comment"># আলাদা Dockerfile specify</span>
+docker build -f Dockerfile.prod -t my-app:prod .</div>
+  <p class="r-p"><code>.</code> (dot) = build context — Docker এই folder এর ফাইল Daemon কে পাঠায়।</p>
+</div>
+<div class="r-section">
+  <div class="r-h2">🚫 .dockerignore ফাইল</div>
+  <p class="r-p">অপ্রয়োজনীয় ফাইল context এ থাকলে build ধীর হয়, image বড় হয়।</p>
+  <div class="r-code"><span class="r-comment"># .dockerignore</span>
+node_modules
+npm-debug.log
+.git
+.gitignore
+.env
+Dockerfile
+docker-compose*.yml
+README.md
+.vscode
+*.test.js</div>
+  <div class="r-warn">⚠️ <code>node_modules</code> কখনো image এ কপি করো না! Container এ <code>npm install</code> চালাও — কারণ তোমার OS আর container এর OS আলাদা হতে পারে।</div>
+  <div class="r-tip">✅ Best Practice: প্রতিটা প্রজেক্টে .dockerignore রাখো — .gitignore এর মতোই গুরুত্বপূর্ণ!</div>
+</div>`
+  },
+  // PHASE 3
+  {
+    id:7, phase:2,
+    name:"Container Lifecycle",
+    points:["create, start, stop, restart, kill","rm ও container prune","Container states বোঝা","Auto-remove (--rm flag)"],
+    cmd:`docker ps\ndocker ps -a\ndocker stop <id>\ndocker rm <id>\ndocker container prune`,
+    tutorial:`
+<div class="r-section">
+  <div class="r-h2">🔄 Container এর জীবনচক্র</div>
+  <div class="r-code">Created → Running → Stopped → Removed
+(তৈরি)    (চলছে)    (থামানো)   (মুছে ফেলা)</div>
+</div>
+<div class="r-section">
+  <div class="r-h2">📋 সব কমান্ড</div>
+  <div class="r-code"><span class="r-comment"># চলমান containers দেখো</span>
+docker ps
+
+<span class="r-comment"># সব containers দেখো (বন্ধগুলোও)</span>
+docker ps -a
+
+<span class="r-comment"># Gracefully থামাও (10s সময় দেয়)</span>
+docker stop my-web
+
+<span class="r-comment"># জোর করে থামাও (তাৎক্ষণিক)</span>
+docker kill my-web
+
+<span class="r-comment"># থামানো container চালু করো</span>
+docker start my-web
+
+<span class="r-comment"># Restart করো</span>
+docker restart my-web
+
+<span class="r-comment"># Container মুছো (আগে stop করতে হবে)</span>
+docker rm my-web
+
+<span class="r-comment"># চলন্ত container জোর করে মুছো</span>
+docker rm -f my-web
+
+<span class="r-comment"># সব বন্ধ container একসাথে মুছো</span>
+docker container prune
+
+<span class="r-comment"># Container শেষ হলে auto-remove</span>
+docker run --rm ubuntu echo "Hello"</div>
+  <div class="r-tip">✅ Best Practice: <code>docker stop</code> ব্যবহার করো, <code>docker kill</code> না — stop container কে gracefully বন্ধ হতে দেয় (SIGTERM signal পাঠায়)।</div>
+</div>`
+  },
+  {
+    id:8, phase:2,
+    name:"Container Logs ও Debugging",
+    points:["docker logs দেখা","Real-time follow (-f flag)","docker inspect ও stats","Shell access দিয়ে debugging"],
+    cmd:`docker logs my-web\ndocker logs -f --tail 50 my-web\ndocker inspect my-web\ndocker stats\ndocker exec -it my-web /bin/sh`,
+    tutorial:`
+<div class="r-section">
+  <div class="r-h2">📜 Logs দেখো</div>
+  <div class="r-code"><span class="r-comment"># Container এর logs</span>
+docker logs my-web
+
+<span class="r-comment"># Real-time live logs</span>
+docker logs -f my-web
+
+<span class="r-comment"># শেষ ৫০ লাইন</span>
+docker logs --tail 50 my-web
+
+<span class="r-comment"># Timestamp সহ</span>
+docker logs -t my-web
+
+<span class="r-comment"># নির্দিষ্ট সময়ের পরের logs</span>
+docker logs --since 2h my-web</div>
+</div>
+<div class="r-section">
+  <div class="r-h2">🔍 Inspect ও Stats</div>
+  <div class="r-code"><span class="r-comment"># Container এর সব তথ্য (JSON)</span>
+docker inspect my-web
+
+<span class="r-comment"># শুধু IP address</span>
+docker inspect -f '{{range.NetworkSettings.Networks}}{{.IPAddress}}{{end}}' my-web
+
+<span class="r-comment"># সব container এর live CPU/Memory usage</span>
+docker stats
+
+<span class="r-comment"># নির্দিষ্ট container এর stats</span>
+docker stats my-web</div>
+</div>
+<div class="r-section">
+  <div class="r-h2">🐚 Shell Access</div>
+  <div class="r-code"><span class="r-comment"># Bash দিয়ে ঢোকো</span>
+docker exec -it my-web /bin/bash
+
+<span class="r-comment"># Alpine image এ sh ব্যবহার করো (bash নেই)</span>
+docker exec -it my-web /bin/sh
+
+<span class="r-comment"># একটা command চালাও (ঢোকা ছাড়া)</span>
+docker exec my-web cat /etc/nginx/nginx.conf</div>
+  <div class="r-tip">✅ Best Practice: Debug করতে প্রথমে <code>docker logs</code>, দরকার হলে <code>exec</code> দিয়ে ঢোকো।</div>
+</div>`
+  },
+  {
+    id:9, phase:2,
+    name:"Port Mapping ও Environment Variables",
+    points:["Host→Container port mapping (-p)","Environment variable (-e)","--env-file দিয়ে .env লোড","Container naming (--name)"],
+    cmd:`docker run -d -p 8080:80 --name my-nginx nginx\ndocker run -e DB_HOST=localhost -e DB_PORT=5432 my-app\ndocker run --env-file .env my-app`,
+    tutorial:`
+<div class="r-section">
+  <div class="r-h2">🔌 Port Mapping</div>
+  <p class="r-p">Container isolated থাকে। ভিতরের app access করতে তোমার কম্পিউটারের port কে container এর port এর সাথে connect করতে হয়।</p>
+  <div class="r-code"><span class="r-comment"># Format: -p HOST_PORT:CONTAINER_PORT</span>
+docker run -d -p 8080:80 nginx
+<span class="r-comment"># এখন: http://localhost:8080 → nginx!</span>
+
+<span class="r-comment"># একাধিক port</span>
+docker run -d -p 3000:3000 -p 3001:3001 my-app
+
+<span class="r-comment"># শুধু localhost থেকে access</span>
+docker run -d -p 127.0.0.1:8080:80 nginx</div>
+  <div class="r-note">💡 <code>-p 8080:80</code> = "আমার 8080 → container এর 80"</div>
+</div>
+<div class="r-section">
+  <div class="r-h2">🔐 Environment Variables</div>
+  <div class="r-code"><span class="r-comment"># একটা variable</span>
+docker run -e DB_PASSWORD=secret123 my-app
+
+<span class="r-comment"># একাধিক variable</span>
+docker run -e DB_HOST=db -e DB_PORT=5432 -e DB_NAME=mydb my-app
+
+<span class="r-comment"># .env ফাইল থেকে লোড</span>
+docker run --env-file .env my-app</div>
+  <div class="r-code"><span class="r-comment"># .env ফাইলের উদাহরণ</span>
+DB_HOST=localhost
+DB_PORT=5432
+DB_PASSWORD=secret123
+NODE_ENV=production</div>
+  <div class="r-warn">⚠️ .env ফাইল কখনো git এ push করো না! .gitignore এ .env যোগ করো।</div>
+  <div class="r-tip">✅ Best Practice: Container এর নাম দাও — <code>--name my-nginx</code> — ID মনে না রেখে নাম দিয়ে manage করো।</div>
+</div>`
+  },
+  // PHASE 4
+  {
+    id:10, phase:3,
+    name:"Docker Volumes",
+    points:["কেন Volume দরকার — data persistence","Named volume তৈরি ও ব্যবহার","Volume management কমান্ড","Volume sharing between containers"],
+    cmd:`docker volume create my-data\ndocker run -v my-data:/app/data my-app\ndocker volume ls\ndocker volume inspect my-data`,
+    tutorial:`
+<div class="r-section">
+  <div class="r-h2">💾 সমস্যা: Data হারায়!</div>
+  <p class="r-p">Container মুছলে (<code>docker rm</code>) তার ভিতরের সব data চলে যায়। Database container মুছলে সব data শেষ!</p>
+  <p class="r-p"><b>সমাধান: Volume</b> — data কে container এর বাইরে রাখো।</p>
+  <div class="r-code"><span class="r-comment"># ❌ Volume ছাড়া</span>
+docker run -d --name db postgres
+docker rm db  <span class="r-comment">← সব data গেল!</span>
+
+<span class="r-comment"># ✅ Volume সহ</span>
+docker run -d --name db -v my-db-data:/var/lib/postgresql/data postgres
+docker rm db  <span class="r-comment">← container গেল, data volume এ safe!</span></div>
+</div>
+<div class="r-section">
+  <div class="r-h2">📦 Volume কমান্ড</div>
+  <div class="r-code"><span class="r-comment"># Volume তৈরি</span>
+docker volume create my-data
+
+<span class="r-comment"># সব volumes দেখো</span>
+docker volume ls
+
+<span class="r-comment"># Volume এর details</span>
+docker volume inspect my-data
+
+<span class="r-comment"># Container এ attach করো</span>
+docker run -d -v my-data:/app/data --name app my-app
+
+<span class="r-comment"># Volume মুছো</span>
+docker volume rm my-data
+
+<span class="r-comment"># সব unused volumes মুছো</span>
+docker volume prune</div>
+  <div class="r-tip">✅ Best Practice: Database container এ সবসময় named volume ব্যবহার করো!</div>
+</div>`
+  },
+  {
+    id:11, phase:3,
+    name:"Bind Mounts",
+    points:["Host folder → Container mount","Volume vs Bind Mount পার্থক্য","Development এ live reload","Read-only mount (:ro)"],
+    cmd:`docker run -v $(pwd):/app my-app\ndocker run -v /host/path:/container/path:ro my-app`,
+    tutorial:`
+<div class="r-section">
+  <div class="r-h2">📂 Bind Mount কী?</div>
+  <p class="r-p">তোমার কম্পিউটারের একটা folder কে সরাসরি container এর সাথে connect করা। তুমি ফাইল পরিবর্তন করলে container এও সাথে সাথে দেখাবে!</p>
+  <div class="r-code"><span class="r-comment"># Current folder → container এর /app</span>
+docker run -v $(pwd):/app my-app
+<span class="r-comment"># Code edit করো → container এও reflect হবে (live reload)!</span></div>
+</div>
+<div class="r-section">
+  <div class="r-h2">⚔️ Volume vs Bind Mount</div>
+  <div class="r-code">Named Volume:
+  ✅ Docker manage করে
+  ✅ Production এ ভালো
+  ✅ Backup/migrate সহজ
+  ❌ Host filesystem location অস্বচ্ছ
+
+Bind Mount:
+  ✅ তোমার folder সরাসরি ব্যবহার
+  ✅ Development এ live reload এর জন্য দারুণ
+  ❌ Host OS এর উপর নির্ভরশীল
+  ❌ Production এ কম নিরাপদ</div>
+  <div class="r-tip">✅ Best Practice: Development এ bind mount, Production এ named volume।</div>
+</div>
+<div class="r-section">
+  <div class="r-h2">🔒 Read-only Mount</div>
+  <div class="r-code"><span class="r-comment"># Container শুধু পড়তে পারবে, লিখতে পারবে না</span>
+docker run -v $(pwd)/config:/app/config:ro my-app
+<span class="r-comment">#                                      ↑ :ro = read-only</span></div>
+</div>`
+  },
+  {
+    id:12, phase:3,
+    name:"Container থেকে File Copy",
+    points:["Container → Host file copy","Host → Container file copy","Backup করা","চলন্ত ও বন্ধ container উভয়ে কাজ করে"],
+    cmd:`docker cp my-container:/app/logs ./backup\ndocker cp ./config.json my-container:/app/\ndocker cp my-container:/app/data ./backup-folder`,
+    tutorial:`
+<div class="r-section">
+  <div class="r-h2">📋 docker cp কমান্ড</div>
+  <div class="r-code"><span class="r-comment"># Container → তোমার কম্পিউটার</span>
+docker cp my-container:/app/logs ./my-logs
+
+<span class="r-comment"># তোমার কম্পিউটার → Container</span>
+docker cp ./config.json my-container:/app/config.json
+
+<span class="r-comment"># পুরো folder কপি</span>
+docker cp my-container:/app/data ./backup-folder</div>
+  <div class="r-note">💡 <code>docker cp</code> চলন্ত এবং বন্ধ — দুই ধরনের container এই কাজ করে!</div>
+  <div class="r-tip">✅ Best Practice: জরুরি backup এর জন্য <code>docker cp</code>। নিয়মিত backup এর জন্য volume ব্যবহার করো।</div>
+</div>`
+  },
+  // PHASE 5
+  {
+    id:13, phase:4,
+    name:"Docker Networking Basics",
+    points:["Docker Network কী","Default bridge network","Network types: bridge, host, none, overlay","Containers কীভাবে communicate করে"],
+    cmd:`docker network ls\ndocker network inspect bridge\ndocker run --network host nginx`,
+    tutorial:`
+<div class="r-section">
+  <div class="r-h2">🌐 Docker Network কী?</div>
+  <p class="r-p">Container গুলো কীভাবে একে অপরের সাথে কথা বলবে? Docker Network দিয়ে! Web app container ও database container কে connect করতে network দরকার।</p>
+</div>
+<div class="r-section">
+  <div class="r-h2">📡 Network Types</div>
+  <ul class="r-ul">
+    <li><b>bridge</b> (default) — সবচেয়ে বেশি ব্যবহৃত। Private network এ isolated।</li>
+    <li><b>host</b> — Container সরাসরি host এর network ব্যবহার করে (isolation নেই)।</li>
+    <li><b>none</b> — কোনো network নেই, সম্পূর্ণ isolated।</li>
+    <li><b>overlay</b> — Multiple Docker hosts এর মধ্যে (Swarm/Kubernetes)।</li>
+  </ul>
+  <div class="r-code"><span class="r-comment"># সব network দেখো</span>
+docker network ls
+<span class="r-output">NETWORK ID   NAME    DRIVER  SCOPE
+abc123       bridge  bridge  local
+def456       host    host    local
+ghi789       none    null    local</span>
+
+<span class="r-comment"># Network details</span>
+docker network inspect bridge</div>
+  <div class="r-warn">⚠️ Default bridge network এ containers নাম দিয়ে একে অপরকে চিনতে পারে না — শুধু IP দিয়ে। তাই custom network বানাও!</div>
+</div>`
+  },
+  {
+    id:14, phase:4,
+    name:"Custom Network তৈরি",
+    points:["User-defined bridge network","Container name দিয়ে DNS resolution","Network isolation","Connect ও Disconnect"],
+    cmd:`docker network create my-app-net\ndocker run -d --network my-app-net --name api my-api\ndocker run -d --network my-app-net --name db postgres`,
+    tutorial:`
+<div class="r-section">
+  <div class="r-h2">🔧 Custom Network</div>
+  <p class="r-p">Custom network এ containers <b>নাম দিয়ে</b> একে অপরকে খুঁজতে পারে — IP মনে রাখতে হয় না!</p>
+  <div class="r-code"><span class="r-comment"># Network তৈরি করো</span>
+docker network create my-app-network
+
+<span class="r-comment"># দুটো container কে একই network এ চালাও</span>
+docker run -d --network my-app-network --name api my-api
+docker run -d --network my-app-network --name db postgres
+
+<span class="r-comment"># api container থেকে db নাম দিয়ে access:</span>
+<span class="r-comment"># DB connection: postgres://db:5432/mydb</span>
+<span class="r-comment">#                         ↑ container এর নাম!</span></div>
+  <div class="r-tip">✅ Best Practice: সবসময় custom network ব্যবহার করো — automatic DNS resolution পাবে!</div>
+</div>
+<div class="r-section">
+  <div class="r-h2">🔌 Connect / Disconnect</div>
+  <div class="r-code"><span class="r-comment"># চলন্ত container কে network এ যোগ করো</span>
+docker network connect my-app-network existing-container
+
+<span class="r-comment"># Network থেকে সরাও</span>
+docker network disconnect my-app-network existing-container
+
+<span class="r-comment"># Network মুছো</span>
+docker network rm my-app-network
+
+<span class="r-comment"># Unused networks মুছো</span>
+docker network prune</div>
+</div>`
+  },
+  // PHASE 6
+  {
+    id:15, phase:5,
+    name:"Docker Compose পরিচিতি",
+    points:["Compose কী ও কেন দরকার","Multiple container একসাথে manage","docker-compose.yml ফাইল structure","Compose V2 (docker compose vs docker-compose)"],
+    cmd:`docker compose version\ndocker compose up -d\ndocker compose down`,
+    tutorial:`
+<div class="r-section">
+  <div class="r-h2">🎼 Docker Compose কী?</div>
+  <p class="r-p">৩টা container দরকার — Web App, Database, Redis। প্রতিটার আলাদা লম্বা <code>docker run</code> কমান্ড লেখা কষ্টকর!</p>
+  <p class="r-p"><b>Docker Compose</b> — সব কিছু একটা YAML ফাইলে, এক কমান্ডে সব চালু!</p>
+  <div class="r-code"><span class="r-comment"># Compose ছাড়া (😫)</span>
+docker network create mynet
+docker run -d --network mynet --name db -e POSTGRES_PASSWORD=secret \
+  -v db-data:/var/lib/postgresql/data postgres:15
+docker run -d --network mynet --name redis redis:alpine
+docker run -d --network mynet --name web -p 3000:3000 my-app
+
+<span class="r-comment"># Compose দিয়ে (😍)</span>
+docker compose up -d</div>
+  <div class="r-note">💡 Compose V2 থেকে কমান্ড হলো <code>docker compose</code> (space সহ)। পুরানো <code>docker-compose</code> (hyphen) V1 ছিল — এখন deprecated।</div>
+</div>`
+  },
+  {
+    id:16, phase:5,
+    name:"docker-compose.yml লেখা",
+    points:["services, ports, volumes, environment","depends_on ও healthcheck","restart policy","networks declare করা","version field এখন deprecated"],
+    cmd:`services:\n  web:\n    build: .\n    ports:\n      - "3000:3000"\n    environment:\n      - DB_HOST=db\n    depends_on:\n      - db\n  db:\n    image: postgres:15\n    volumes:\n      - db-data:/var/lib/postgresql/data\nvolumes:\n  db-data:`,
+    tutorial:`
+<div class="r-section">
+  <div class="r-h2">📝 সম্পূর্ণ উদাহরণ</div>
+  <p class="r-p">Web App + Database + Redis:</p>
+  <div class="r-code"><span class="r-comment"># docker-compose.yml</span>
+<span class="r-comment"># নোট: Compose V2 তে "version:" field আর দরকার নেই (deprecated)</span>
+
+services:
+  <span class="r-comment"># ১. Web Application</span>
+  web:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - DB_HOST=db
+      - REDIS_HOST=redis
+    volumes:
+      - ./src:/app/src       <span class="r-comment"># live reload</span>
+    depends_on:
+      - db
+      - redis
+    restart: unless-stopped
+
+  <span class="r-comment"># ২. Database</span>
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: myapp
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  <span class="r-comment"># ৩. Redis Cache</span>
+  redis:
+    image: redis:alpine
+    restart: unless-stopped
+
+volumes:
+  db-data:</div>
+</div>
+<div class="r-section">
+  <div class="r-h2">📖 Key Options</div>
+  <ul class="r-ul">
+    <li><b>build:</b> — Dockerfile থেকে image build</li>
+    <li><b>image:</b> — Ready-made image</li>
+    <li><b>ports:</b> — Port mapping</li>
+    <li><b>environment:</b> — Environment variables</li>
+    <li><b>volumes:</b> — Data persistence</li>
+    <li><b>depends_on:</b> — কোন service আগে চালু হবে</li>
+    <li><b>restart:</b> — no | always | unless-stopped | on-failure</li>
+  </ul>
+  <div class="r-tip">✅ Best Practice: Production এ <code>restart: unless-stopped</code> — crash হলে auto restart!</div>
+</div>`
+  },
+  {
+    id:17, phase:5,
+    name:"Compose Commands",
+    points:["up, down, logs, ps","build, exec, pull","down -v দিয়ে volumes মুছা","up --build দিয়ে rebuild+start"],
+    cmd:`docker compose up -d\ndocker compose down\ndocker compose logs -f web\ndocker compose up -d --build`,
+    tutorial:`
+<div class="r-section">
+  <div class="r-h2">🎮 সব Compose Commands</div>
+  <div class="r-code"><span class="r-comment"># সব service চালু করো (background)</span>
+docker compose up -d
+
+<span class="r-comment"># বন্ধ করো + containers মুছো</span>
+docker compose down
+
+<span class="r-comment"># বন্ধ + volumes ও মুছো (⚠️ data হারাবে!)</span>
+docker compose down -v
+
+<span class="r-comment"># Logs</span>
+docker compose logs
+docker compose logs -f web     <span class="r-comment"># শুধু web এর live logs</span>
+
+<span class="r-comment"># Services দেখো</span>
+docker compose ps
+
+<span class="r-comment"># Image rebuild</span>
+docker compose build
+docker compose build --no-cache
+
+<span class="r-comment"># Rebuild + restart একসাথে</span>
+docker compose up -d --build
+
+<span class="r-comment"># Container এ command চালাও</span>
+docker compose exec web sh
+docker compose exec db psql -U postgres
+
+<span class="r-comment"># Images update করো</span>
+docker compose pull</div>
+  <div class="r-tip">✅ Best Practice: Code পরিবর্তনের পর <code>docker compose up -d --build</code> ব্যবহার করো!</div>
+</div>`
+  },
+  // PHASE 7
+  {
+    id:18, phase:6,
+    name:"Docker Hub ব্যবহার",
+    points:["Docker Hub কী","login, logout","Image tag করা (username/repo:tag)","push ও pull","Semantic versioning strategy"],
+    cmd:`docker login\ndocker tag my-app:latest username/my-app:v1.0.0\ndocker push username/my-app:v1.0.0\ndocker pull username/my-app:v1.0.0`,
+    tutorial:`
+<div class="r-section">
+  <div class="r-h2">☁️ Docker Hub</div>
+  <p class="r-p">Docker Hub হলো images এর <b>"GitHub"</b>। এখানে image upload করো, যেকোনো জায়গা থেকে pull করো।</p>
+  <div class="r-code"><span class="r-comment"># Login</span>
+docker login
+<span class="r-output">Username: your-username
+Password: ****
+Login Succeeded ✅</span>
+
+<span class="r-comment"># Image tag করো (username/repo:version)</span>
+docker tag my-app:latest your-username/my-app:v1.0.0
+
+<span class="r-comment"># Push</span>
+docker push your-username/my-app:v1.0.0
+
+<span class="r-comment"># অন্য কম্পিউটার থেকে pull</span>
+docker pull your-username/my-app:v1.0.0
+
+<span class="r-comment"># Logout</span>
+docker logout</div>
+  <div class="r-tip">✅ Best Practice: Semantic versioning ব্যবহার করো — <code>v1.0.0</code>, <code>v1.1.0</code>, <code>v2.0.0</code>। শুধু <code>latest</code> ব্যবহার করো না!</div>
+</div>`
+  },
+  {
+    id:19, phase:6,
+    name:"Private Registry",
+    points:["নিজের local registry চালানো","Cloud registries: AWS ECR, GCR, ACR, GHCR","Authentication ও security","Registry কখন দরকার"],
+    cmd:`docker run -d -p 5000:5000 --name registry registry:2\ndocker tag my-app localhost:5000/my-app:v1\ndocker push localhost:5000/my-app:v1`,
+    tutorial:`
+<div class="r-section">
+  <div class="r-h2">🔒 Private Registry কেন?</div>
+  <p class="r-p">Company এর code public Docker Hub এ রাখা ঠিক না। Private registry ব্যবহার করো।</p>
+  <div class="r-code"><span class="r-comment"># Local registry চালাও</span>
+docker run -d -p 5000:5000 --name registry registry:2
+
+<span class="r-comment"># Tag করো</span>
+docker tag my-app localhost:5000/my-app:v1
+
+<span class="r-comment"># Push</span>
+docker push localhost:5000/my-app:v1
+
+<span class="r-comment"># Pull</span>
+docker pull localhost:5000/my-app:v1</div>
+</div>
+<div class="r-section">
+  <div class="r-h2">☁️ Cloud Registry Options</div>
+  <ul class="r-ul">
+    <li><b>AWS ECR</b> (Elastic Container Registry) — AWS ব্যবহার করলে best</li>
+    <li><b>Google Artifact Registry (GAR)</b> — GCP ব্যবহারকারীদের জন্য</li>
+    <li><b>Azure ACR</b> — Azure ব্যবহারকারীদের জন্য</li>
+    <li><b>GitHub Container Registry (ghcr.io)</b> — GitHub Actions এর সাথে seamless</li>
+  </ul>
+  <div class="r-tip">✅ Best Practice: Production এ Cloud registry ব্যবহার করো — secure, scalable, CI/CD এর সাথে সহজে integrate হয়।</div>
+</div>`
+  },
+  // PHASE 8
+  {
+    id:20, phase:7,
+    name:"Dockerfile Best Practices",
+    points:["Alpine base image — ছোট size","Multi-stage builds — production image","Layer caching optimize করা","Non-root user ও HEALTHCHECK"],
+    cmd:`# Multi-stage build\nFROM node:18 AS builder\nWORKDIR /app\nCOPY . .\nRUN npm run build\n\nFROM node:18-alpine\nWORKDIR /app\nCOPY --from=builder /app/dist ./dist\nUSER node\nCMD ["node", "dist/index.js"]`,
+    tutorial:`
+<div class="r-section">
+  <div class="r-h2">🏆 Production-Ready Dockerfile</div>
+  <div class="r-h3">১. Alpine base image (ছোট size)</div>
+  <div class="r-code"><span class="r-comment"># ❌ 900MB+</span>
+FROM node:18
+
+<span class="r-comment"># ✅ ~150MB</span>
+FROM node:18-alpine</div>
+
+  <div class="r-h3">২. Multi-stage Build</div>
+  <p class="r-p">Build এর জন্য বড় image, কিন্তু final image এ শুধু output:</p>
+  <div class="r-code"><span class="r-comment"># Stage 1: Build</span>
+FROM node:18 AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+<span class="r-comment"># Stage 2: Production (অনেক ছোট!)</span>
+FROM node:18-alpine
+WORKDIR /app
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/node_modules ./node_modules
+EXPOSE 3000
+USER node
+CMD ["node", "dist/index.js"]</div>
+  <div class="r-note">💡 Final image এ build tools, source code, dev dependencies কিছুই থাকে না — অনেক ছোট ও secure!</div>
+
+  <div class="r-h3">৩. Non-root User</div>
+  <div class="r-code"><span class="r-comment"># ❌ Root হিসেবে চালানো (security risk)</span>
+CMD ["node", "index.js"]
+
+<span class="r-comment"># ✅ Non-root user</span>
+USER node
+CMD ["node", "index.js"]</div>
+
+  <div class="r-h3">৪. HEALTHCHECK</div>
+  <div class="r-code">HEALTHCHECK --interval=30s --timeout=3s --retries=3 \
+  CMD curl -f http://localhost:3000/health || exit 1</div>
+  <div class="r-tip">✅ Alpine + Multi-stage + Non-root + HEALTHCHECK = Production-ready Dockerfile!</div>
+</div>`
+  },
+  {
+    id:21, phase:7,
+    name:"Docker Security",
+    points:["Non-root containers চালানো","Resource limits (memory, CPU)","Image vulnerability scanning","Read-only filesystem","Sensitive data: Docker Secrets"],
+    cmd:`docker run --memory=512m --cpus=1.0 my-app\ndocker run --read-only my-app\ndocker run --user 1000:1000 my-app\ndocker scout cves my-app`,
+    tutorial:`
+<div class="r-section">
+  <div class="r-h2">🛡️ Security Best Practices</div>
+  <div class="r-code"><span class="r-comment"># ১. Resource limits (container সব resource খাবে না)</span>
+docker run --memory=512m --cpus=1.0 my-app
+
+<span class="r-comment"># ২. Read-only filesystem</span>
+docker run --read-only my-app
+
+<span class="r-comment"># ৩. Vulnerability scan</span>
+docker scout cves my-app
+
+<span class="r-comment"># ৪. Specific user হিসেবে চালাও</span>
+docker run --user 1000:1000 my-app
+
+<span class="r-comment"># ৫. Capabilities drop করো</span>
+docker run --cap-drop ALL --cap-add NET_BIND_SERVICE my-app
+
+<span class="r-comment"># ৬. Seccomp profile ব্যবহার করো</span>
+docker run --security-opt seccomp=default.json my-app</div>
+  <div class="r-warn">⚠️ Environment variable হিসেবে দেওয়া sensitive data <code>docker inspect</code> এ দেখা যায়। Production এ Docker Secrets বা external secret manager ব্যবহার করো!</div>
+</div>`
+  },
+  {
+    id:22, phase:7,
+    name:"Docker System Management",
+    points:["Disk usage (docker system df)","System prune করা","Dangling images মুছা","Regular cleanup strategy"],
+    cmd:`docker system df\ndocker system prune -a\ndocker image prune\ndocker container prune\ndocker volume prune`,
+    tutorial:`
+<div class="r-section">
+  <div class="r-h2">🧹 Docker পরিষ্কার রাখো</div>
+  <p class="r-p">ব্যবহার করতে করতে unused images, containers, volumes জমে disk ভরে যায়!</p>
+  <div class="r-code"><span class="r-comment"># Disk usage দেখো</span>
+docker system df
+<span class="r-output">TYPE        TOTAL  ACTIVE  SIZE    RECLAIMABLE
+Images      15     3       5.2GB   4.1GB (78%)
+Containers  8      2       120MB   95MB
+Volumes     5      2       800MB   500MB</span>
+
+<span class="r-comment"># সব unused মুছো</span>
+docker system prune
+
+<span class="r-comment"># Unused images ও মুছো (বেশি space)</span>
+docker system prune -a
+
+<span class="r-comment"># আলাদা আলাদা</span>
+docker image prune        <span class="r-comment"># dangling images</span>
+docker container prune    <span class="r-comment"># stopped containers</span>
+docker volume prune       <span class="r-comment"># unused volumes</span>
+docker network prune      <span class="r-comment"># unused networks</span></div>
+  <div class="r-tip">✅ Best Practice: মাসে একবার <code>docker system prune -a</code> চালাও — GBs of disk space ফ্রি হবে!</div>
+</div>`
+  },
+  // PHASE 9
+  {
+    id:23, phase:8,
+    name:"Docker Swarm (পরিচিতি)",
+    points:["Swarm কী — built-in orchestration","Manager ও Worker nodes","Service তৈরি ও scale করা","Swarm vs Kubernetes"],
+    cmd:`docker swarm init\ndocker service create --replicas 3 -p 80:80 --name web nginx\ndocker service scale web=5\ndocker service ls`,
+    tutorial:`
+<div class="r-section">
+  <div class="r-h2">🐝 Docker Swarm কী?</div>
+  <p class="r-p">Swarm হলো Docker এর built-in <b>orchestration</b> tool — অনেকগুলো server (node) মিলে একটা cluster, সেখানে containers manage করা।</p>
+  <div class="r-code"><span class="r-comment"># Swarm mode চালু</span>
+docker swarm init
+
+<span class="r-comment"># Service তৈরি (3 replicas)</span>
+docker service create --replicas 3 -p 80:80 --name web nginx
+
+<span class="r-comment"># Services দেখো</span>
+docker service ls
+
+<span class="r-comment"># Scale করো</span>
+docker service scale web=5
+
+<span class="r-comment"># Service আপডেট করো</span>
+docker service update --image nginx:alpine web
+
+<span class="r-comment"># Swarm ছেড়ে দাও</span>
+docker swarm leave --force</div>
+  <div class="r-note">💡 Swarm শেখা সহজ। কিন্তু বেশিরভাগ company Kubernetes ব্যবহার করে। Swarm ছোট প্রজেক্ট ও সহজ use-case এর জন্য ভালো।</div>
+</div>`
+  },
+  {
+    id:24, phase:8,
+    name:"Kubernetes পরিচিতি",
+    points:["Kubernetes (K8s) কী","Pod, Service, Deployment basics","Minikube দিয়ে locally চালানো","kubectl এর basic commands"],
+    cmd:`minikube start\nkubectl get pods\nkubectl get services\nkubectl apply -f deployment.yml\nkubectl scale deployment my-app --replicas=3`,
+    tutorial:`
+<div class="r-section">
+  <div class="r-h2">☸️ Kubernetes কী?</div>
+  <p class="r-p">Kubernetes (K8s) হলো container orchestration এর <b>industry standard</b>। Google বানিয়েছে। Scale, heal, deploy, rollback সব automatic!</p>
+</div>
+<div class="r-section">
+  <div class="r-h2">🧩 মূল Concepts</div>
+  <ul class="r-ul">
+    <li><b>Pod</b> — সবচেয়ে ছোট unit, এক বা একাধিক container</li>
+    <li><b>Service</b> — Pod গুলোকে access করার stable endpoint</li>
+    <li><b>Deployment</b> — কতগুলো Pod চলবে, কীভাবে update হবে manage করে</li>
+    <li><b>Namespace</b> — Cluster কে logical section এ ভাগ করে</li>
+  </ul>
+  <div class="r-code"><span class="r-comment"># Minikube দিয়ে locally K8s চালাও</span>
+minikube start
+
+<span class="r-comment"># Basic commands</span>
+kubectl get pods
+kubectl get services
+kubectl get deployments
+
+<span class="r-comment"># YAML থেকে deploy</span>
+kubectl apply -f deployment.yml
+
+<span class="r-comment"># Scale করো</span>
+kubectl scale deployment my-app --replicas=3
+
+<span class="r-comment"># Logs দেখো</span>
+kubectl logs pod-name</div>
+  <div class="r-tip">✅ Best Practice: Docker ভালোভাবে শেখার পর Kubernetes শেখো — Docker ছাড়া K8s বোঝা কঠিন!</div>
+</div>`
+  },
+  {
+    id:25, phase:8,
+    name:"CI/CD তে Docker",
+    points:["CI/CD কী এবং Docker কেন ব্যবহার হয়","GitHub Actions দিয়ে automated build+push","Layer caching in CI","Secrets management","Multi-environment deployment"],
+    cmd:`# .github/workflows/docker.yml\nname: Build and Push\non:\n  push:\n    branches: [main]\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: docker/login-action@v3\n      - uses: docker/build-push-action@v5`,
+    tutorial:`
+<div class="r-section">
+  <div class="r-h2">🔄 CI/CD তে Docker</div>
+  <p class="r-p">Code push করলেই automatic: image build → test → registry তে push → server এ deploy!</p>
+</div>
+<div class="r-section">
+  <div class="r-h2">🐙 GitHub Actions উদাহরণ</div>
+  <div class="r-code"><span class="r-comment"># .github/workflows/docker.yml</span>
+name: Build and Push Docker Image
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      <span class="r-comment"># ১. Code checkout</span>
+      - uses: actions/checkout@v4
+
+      <span class="r-comment"># ২. Docker Hub login</span>
+      - uses: docker/login-action@v3
+        with:
+          username: \${{ secrets.DOCKER_USERNAME }}
+          password: \${{ secrets.DOCKER_TOKEN }}
+
+      <span class="r-comment"># ৩. Build cache সেটআপ</span>
+      - uses: docker/setup-buildx-action@v3
+
+      <span class="r-comment"># ৪. Build + Push</span>
+      - uses: docker/build-push-action@v5
+        with:
+          push: true
+          tags: username/my-app:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max</div>
+  <div class="r-note">💡 Repository Settings → Secrets → Actions এ DOCKER_USERNAME ও DOCKER_TOKEN যোগ করো। Password নয়, Access Token ব্যবহার করো।</div>
+  <div class="r-tip">✅ Best Practice: <code>cache-from: type=gha</code> দিয়ে GitHub Actions cache ব্যবহার করো — build time 70-80% কমবে!</div>
+</div>
+<div class="r-section">
+  <div class="r-h2">🎉 অভিনন্দন!</div>
+  <p class="r-p">Docker এর সম্পূর্ণ roadmap শেষ! তুমি এখন জানো container management, Dockerfile, Compose, Networking, Security, CI/CD সব।</p>
+  <p class="r-p">পরবর্তী ধাপ: <b>Kubernetes</b> গভীরভাবে শেখো এবং real project এ Docker ব্যবহার করো! 🚀</p>
+</div>`
+  },
+];
+
+// ======================== STATE ========================
+let completed = {};
+try{ completed = JSON.parse(localStorage.getItem("docker_v3") || "{}"); }catch(e){}
+let expandedId = null;
+
+function save(){ localStorage.setItem("docker_v3", JSON.stringify(completed)); }
+
+function updateProgress(){
+  const done = Object.values(completed).filter(Boolean).length;
+  const pct = Math.round((done/25)*100);
+  document.getElementById("pText").textContent = `${done}/25 সম্পন্ন (${pct}%)`;
+  document.getElementById("pFill").style.width = pct+"%";
+}
+
+function toggleExpand(id){ expandedId = expandedId===id ? null : id; render(); }
+
+function toggleCheck(id,e){
+  e.stopPropagation();
+  completed[id] = !completed[id];
+  save(); render();
+}
+
+function copyCmd(text,btn){
+  navigator.clipboard.writeText(text).then(()=>{
+    btn.textContent = "✓ হয়েছে";
+    setTimeout(()=>btn.textContent="কপি",1400);
+  });
+}
+
+// ======================== READER ========================
+function openReader(id){
+  if(event) event.stopPropagation();
+  const t = TOPICS.find(x=>x.id===id);
+  const ph = PHASES[t.phase];
+  const prevT = TOPICS.find(x=>x.id===id-1);
+  const nextT = TOPICS.find(x=>x.id===id+1);
+
+  document.getElementById("readerPanel").innerHTML = `
+    <div class="reader-bar" style="background:linear-gradient(90deg,${ph.color},${ph.color}aa)"></div>
+    <div class="reader-header">
+      <div class="rh-left">
+        <div class="rh-phase" style="color:${ph.color}">${ph.icon} ${ph.phase} — ${ph.title}</div>
+        <div class="rh-title">${t.name}</div>
+      </div>
+      <span class="rh-num" style="background:${ph.color}18;color:${ph.color}">#${String(t.id).padStart(2,'0')}</span>
+      <button class="close-btn" onclick="closeReader()">✕</button>
+    </div>
+    <div class="reader-body">${t.tutorial}</div>
+    <div class="reader-footer">
+      <button class="nav-btn" onclick="openReaderById(${id-1})" ${!prevT?"disabled":""}>← আগের</button>
+      <button class="nav-btn primary" onclick="closeReader()">বন্ধ করুন</button>
+      <button class="nav-btn" onclick="openReaderById(${id+1})" ${!nextT?"disabled":""}>পরের →</button>
+    </div>`;
+
+  const overlay = document.getElementById("readerOverlay");
+  overlay.classList.add("active");
+  overlay.scrollTop = 0;
+  document.body.style.overflow = "hidden";
+}
+
+function openReaderById(id){ if(id>=1&&id<=25) openReader(id); }
+
+function closeReader(){
+  document.getElementById("readerOverlay").classList.remove("active");
+  document.body.style.overflow = "";
+}
+
+document.getElementById("readerOverlay").addEventListener("click",function(e){
+  if(e.target===this) closeReader();
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeReader(); });
+
+// ======================== RENDER ========================
+function render(){
+  const el = document.getElementById("roadmap");
+  el.innerHTML = "";
+  let phaseIdx = -1;
+  let timelineDiv = null;
+  let phaseDiv = null;
+
+  TOPICS.forEach(t => {
+    if(t.phase !== phaseIdx){
+      phaseIdx = t.phase;
+      const ph = PHASES[phaseIdx];
+
+      if(phaseIdx > 0){
+        const div = document.createElement("div");
+        div.className = "divider";
+        div.innerHTML = `<span class="divider-text">${ph.phase}</span>`;
+        el.appendChild(div);
+      }
+
+      phaseDiv = document.createElement("div");
+      phaseDiv.className = "phase";
+      phaseDiv.innerHTML = `
+        <div class="phase-header" style="border-left-color:${ph.color}">
+          <div class="phase-ico">${ph.icon}</div>
+          <div class="phase-meta">
+            <div class="phase-num" style="color:${ph.color}">${ph.phase}</div>
+            <div class="phase-title">${ph.title}</div>
+          </div>
+        </div>`;
+
+      timelineDiv = document.createElement("div");
+      timelineDiv.className = "timeline";
+      timelineDiv.style.borderColor = ph.color+"33";
+      phaseDiv.appendChild(timelineDiv);
+      el.appendChild(phaseDiv);
+    }
+
+    const ph = PHASES[t.phase];
+    const isOpen = expandedId === t.id;
+    const isDone = !!completed[t.id];
+
+    let pointsHTML = t.points.map(p=>`<div class="ditem" style="border-color:${ph.color}44;color:${ph.color === '#374151' ? '#4a5568' : ph.color+'cc'}">${p}</div>`).join('');
+
+    const card = document.createElement("div");
+    card.className = `tcard ${isOpen?"open":""} ${isDone?"done":""}`;
+    card.style.color = ph.color;
+    card.onclick = ()=>toggleExpand(t.id);
+
+    // Update ::before via inline approach
+    if(isDone){
+      card.style.setProperty('--dot-color', ph.color);
+    }
+
+    card.innerHTML = `
+      <div class="ttop">
+        <div class="tleft">
+          <span class="tnum" style="background:${ph.color}15;color:${ph.color}">${String(t.id).padStart(2,'0')}</span>
+          <span class="tname" style="color:${isDone?ph.color+'55':'#1a1208'}">${t.name}</span>
+        </div>
+        <div class="tright">
+          <button class="readbtn" style="border-color:${ph.color}55;color:${ph.color};background:${ph.color}08" onclick="event.stopPropagation();openReader(${t.id})">📖 পড়ুন</button>
+          <button class="chkbtn ${isDone?"on":""}" style="border-color:${ph.color};${isDone?"background:"+ph.color+";":""}" onclick="toggleCheck(${t.id},event)">${isDone?"✓":""}</button>
+          <span class="arr" style="color:${ph.color}88">▾</span>
+        </div>
+      </div>
+      <div class="tdetails">
+        <div class="dlabel">মূল বিষয়:</div>
+        ${pointsHTML}
+        <div class="clabel">কমান্ড / কোড:</div>
+        <div class="cblock"><button class="cpbtn" onclick="event.stopPropagation();copyCmd(\`${t.cmd.replace(/`/g,"\\`")}\`,this)">কপি</button>${t.cmd}</div>
+      </div>`;
+
+    timelineDiv.appendChild(card);
+  });
+
+  updateProgress();
+}
+
+render();
+</script>
+</body>
+</html>
